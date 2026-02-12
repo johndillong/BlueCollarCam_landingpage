@@ -287,7 +287,7 @@ export default function Home() {
             <FeatureCard 
               icon={<ImageIcon className="w-8 h-8 text-primary" />}
               title="Client Photo Gallery"
-              description="Document every stage. Auto-organized by project and date."
+              description="Keep clients up to date with temp photo galleries with custom company branding."
               image={screenGallery}
             />
             <FeatureCard 
