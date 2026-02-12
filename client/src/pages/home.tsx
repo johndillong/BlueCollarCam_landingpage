@@ -53,6 +53,7 @@ import { useToast } from "@/hooks/use-toast";
 // Assets
 import logo from "@assets/edited-20251206_1123_BlueCollarCam_App_Logo_remix_01kbtay1rjfm_1770932480085.jpg";
 import screenProjects from "@assets/IMG_8756_1770934027087.png";
+import screenHero from "@assets/IMG_8755_1770934117502.png";
 import screenGallery from "@assets/IMG_8763_1770932544170.png";
 import screenTasks from "@assets/IMG_8761_1770932544171.png";
 import screenChecklist from "@assets/IMG_8762_1770932544170.png";
@@ -245,7 +246,7 @@ export default function Home() {
           >
             <div className="relative z-10 mx-auto w-[280px] rotate-[-5deg] hover:rotate-0 transition-transform duration-500">
               <img 
-                src={screenProjects} 
+                src={screenHero} 
                 alt="App Screenshot" 
                 className="rounded-[2.5rem] border-[8px] border-neutral-900 shadow-2xl shadow-black/50"
               />
