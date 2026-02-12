@@ -227,13 +227,13 @@ export default function Home() {
             />
             <FeatureCard 
               icon={<ImageIcon className="w-8 h-8 text-primary" />}
-              title="Photo Gallery"
+              title="Client Photo Gallery"
               description="Document every stage. Auto-organized by project and date."
               image={screenGallery}
             />
             <FeatureCard 
               icon={<FileText className="w-8 h-8 text-primary" />}
-              title="Task Tracking"
+              title="Detailed Task List"
               description="Assign tasks, track progress, and communicate with your team instantly."
               image={screenTasks}
             />
@@ -431,7 +431,7 @@ function FeatureCard({ icon, title, description, image }: { icon: React.ReactNod
         <p className="text-muted-foreground text-sm leading-relaxed">{description}</p>
       </div>
       <div className="mt-4 mx-6 mb-6 rounded-lg overflow-hidden border border-white/5 opacity-80 group-hover:opacity-100 transition-opacity">
-        <img src={image} alt={title} className="w-full h-48 object-cover object-top hover:scale-105 transition-transform duration-500" />
+        <img src={image} alt={title} className="w-full h-auto object-contain hover:scale-105 transition-transform duration-500" />
       </div>
     </motion.div>
   );
