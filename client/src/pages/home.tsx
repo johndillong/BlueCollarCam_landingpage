@@ -281,7 +281,7 @@ export default function Home() {
             <FeatureCard 
               icon={<CheckSquare className="w-8 h-8 text-primary" />}
               title="Smart Checklists"
-              description="Ensure quality control with customizable checklists for rough-ins and finals."
+              description="Ensure quality control with customizable checklist that you can save and load for the next job."
               image={screenChecklist}
             />
             <FeatureCard 
