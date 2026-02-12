@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion } from "framer-motion";
+import { useLocation } from "wouter";
 import { 
   Camera, 
   CheckSquare, 
@@ -39,6 +40,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 
@@ -54,6 +62,11 @@ const formSchema = z.object({
   email: z.string().email("Invalid email address"),
   industry: z.string().min(1, "Please select an industry"),
   otherIndustry: z.string().optional(),
+});
+
+const loginSchema = z.object({
+  username: z.string().min(1, "Username is required"),
+  password: z.string().min(1, "Password is required"),
 });
 
 const industries = [
@@ -74,6 +87,8 @@ const industries = [
 export default function Home() {
   const { toast } = useToast();
   const [isOtherIndustry, setIsOtherIndustry] = useState(false);
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [, setLocation] = useLocation();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -85,13 +100,48 @@ export default function Home() {
     },
   });
 
+  const loginForm = useForm<z.infer<typeof loginSchema>>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      username: "",
+      password: "",
+    },
+  });
+
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+    // Store lead in local storage since we can't use backend
+    const newLead = {
+      id: crypto.randomUUID(),
+      ...values,
+      timestamp: new Date().toISOString()
+    };
+    
+    const existingLeads = JSON.parse(localStorage.getItem("leads") || "[]");
+    localStorage.setItem("leads", JSON.stringify([...existingLeads, newLead]));
+
     toast({
       title: "You're on the list!",
-      description: "Thanks for signing up. We'll be in touch soon.",
+      description: "Thanks for getting early access. We'll be in touch soon.",
     });
     form.reset();
+  }
+
+  function onLoginSubmit(values: z.infer<typeof loginSchema>) {
+    if (values.username === "john" && values.password === "getaccess") {
+      sessionStorage.setItem("admin_auth", "true");
+      setIsLoginOpen(false);
+      setLocation("/getaccess");
+      toast({
+        title: "Access Granted",
+        description: "Welcome back, John.",
+      });
+    } else {
+      toast({
+        title: "Access Denied",
+        description: "Invalid credentials.",
+        variant: "destructive",
+      });
+    }
   }
 
   const handleIndustryChange = (value: string) => {
@@ -121,12 +171,21 @@ export default function Home() {
               BlueCollar<span className="text-primary">Cam</span>
             </span>
           </div>
-          <Button 
-            onClick={() => document.getElementById("signup")?.scrollIntoView({ behavior: "smooth" })}
-            className="hidden md:flex bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
-          >
-            Get Early Access
-          </Button>
+          <div className="hidden md:flex items-center gap-4">
+             <Button 
+              variant="outline"
+              onClick={() => window.open("https://bluecollarcam-production.up.railway.app/dashboard", "_blank")}
+              className="border-white/20 text-white hover:bg-white/10"
+            >
+              Login
+            </Button>
+            <Button 
+              onClick={() => document.getElementById("signup")?.scrollIntoView({ behavior: "smooth" })}
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
+            >
+              Get Early Access
+            </Button>
+          </div>
         </div>
       </nav>
 
@@ -165,7 +224,7 @@ export default function Home() {
                 onClick={() => document.getElementById("signup")?.scrollIntoView({ behavior: "smooth" })}
                 className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-lg h-14 px-8"
               >
-                Join Waitlist
+                Get Early Access
               </Button>
               <Button 
                 size="lg" 
@@ -372,7 +431,7 @@ export default function Home() {
                     />
 
                     <Button type="submit" className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-lg">
-                      Join Waitlist
+                      Get Early Access
                     </Button>
                   </form>
                 </Form>
@@ -409,10 +468,57 @@ export default function Home() {
           </div>
           
           <div className="mt-12 pt-8 border-t border-white/5 text-center text-sm text-white/30">
-            <p>Powered by BlueCollarCam © {new Date().getFullYear()}</p>
+            <p>
+              Powered b<span 
+                className="cursor-default select-none hover:text-white/50 transition-colors"
+                onClick={() => setIsLoginOpen(true)}
+              >y</span> BlueCollarCam © {new Date().getFullYear()}
+            </p>
           </div>
         </div>
       </footer>
+
+      {/* Hidden Login Dialog */}
+      <Dialog open={isLoginOpen} onOpenChange={setIsLoginOpen}>
+        <DialogContent className="bg-card border-white/10 sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Restricted Access</DialogTitle>
+          </DialogHeader>
+          <Form {...loginForm}>
+            <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
+              <FormField
+                control={loginForm.control}
+                name="username"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Username</FormLabel>
+                    <FormControl>
+                      <Input {...field} className="bg-background/50 border-white/10" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={loginForm.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password</FormLabel>
+                    <FormControl>
+                      <Input type="password" {...field} className="bg-background/50 border-white/10" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold">
+                Access
+              </Button>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
