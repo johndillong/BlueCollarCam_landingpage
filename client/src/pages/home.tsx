@@ -21,7 +21,8 @@ import {
   Apple,
   Smartphone,
   Mail,
-  ChevronDown
+  ChevronDown,
+  FolderOpen
 } from "lucide-react";
 import {
   Form,
@@ -54,6 +55,7 @@ import { useToast } from "@/hooks/use-toast";
 import logo from "@assets/edited-20251206_1123_BlueCollarCam_App_Logo_remix_01kbtay1rjfm_1770932480085.jpg";
 import screenProjects from "@assets/IMG_8756_1770934027087.png";
 import screenHero from "@assets/IMG_8755_1770934117502.png";
+import screenFiles from "@assets/IMG_8757_1770934301828.png";
 import screenGallery from "@assets/IMG_8763_1770932544170.png";
 import screenTasks from "@assets/IMG_8761_1770932544171.png";
 import screenChecklist from "@assets/IMG_8762_1770932544170.png";
@@ -296,6 +298,12 @@ export default function Home() {
               title="Detailed Task List"
               description="Assign tasks, track progress, and communicate with your team instantly."
               image={screenTasks}
+            />
+            <FeatureCard 
+              icon={<FolderOpen className="w-8 h-8 text-primary" />}
+              title="Field File Access"
+              description="Upload, organize, and instantly access blueprints, permits, contracts, and documents from anywhere on the jobsite."
+              image={screenFiles}
             />
           </div>
         </div>
