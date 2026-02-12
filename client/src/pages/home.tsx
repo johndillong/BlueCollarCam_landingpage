@@ -52,7 +52,7 @@ import { useToast } from "@/hooks/use-toast";
 
 // Assets
 import logo from "@assets/edited-20251206_1123_BlueCollarCam_App_Logo_remix_01kbtay1rjfm_1770932480085.jpg";
-import screenProjects from "@assets/IMG_8755_1770932544174.png";
+import screenProjects from "@assets/IMG_8756_1770934027087.png";
 import screenGallery from "@assets/IMG_8763_1770932544170.png";
 import screenTasks from "@assets/IMG_8761_1770932544171.png";
 import screenChecklist from "@assets/IMG_8762_1770932544170.png";
