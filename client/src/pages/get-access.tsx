@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Lock } from "lucide-react";
+import { Lock, Download } from "lucide-react";
 
 type Lead = {
   id: string;
@@ -39,6 +39,30 @@ export default function GetAccess() {
     }
   }, [setLocation]);
 
+  const downloadCSV = () => {
+    if (leads.length === 0) return;
+
+    const headers = ["Name", "Email", "Industry", "Date"];
+    const csvContent = [
+      headers.join(","),
+      ...leads.map(lead => [
+        `"${lead.name}"`,
+        `"${lead.email}"`,
+        `"${lead.industry}"`,
+        `"${new Date(lead.timestamp).toLocaleString()}"`
+      ].join(","))
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `bluecollarcam_leads_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   if (!isAuthenticated) return null;
 
   return (
@@ -46,25 +70,26 @@ export default function GetAccess() {
       <div className="max-w-6xl mx-auto space-y-8">
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-bold font-display text-white">Early Access Leads</h1>
-          <Button 
-            variant="outline" 
-            onClick={() => {
-              sessionStorage.removeItem("admin_auth");
-              setLocation("/");
-            }}
-          >
-            Logout
-          </Button>
-        </div>
-
-        <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4 mb-8">
-          <p className="text-yellow-500 font-medium flex items-center gap-2">
-            <span className="text-xl">⚠️</span>
-            Note: This page only shows leads collected on THIS device (Local Storage).
-          </p>
-          <p className="text-muted-foreground mt-1 ml-9">
-            To view leads from all users/devices, please check your Formspree dashboard or email inbox.
-          </p>
+          <div className="flex gap-4">
+            <Button 
+              variant="default"
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+              onClick={downloadCSV}
+              disabled={leads.length === 0}
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Download CSV
+            </Button>
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                sessionStorage.removeItem("admin_auth");
+                setLocation("/");
+              }}
+            >
+              Logout
+            </Button>
+          </div>
         </div>
 
         <Card className="bg-card border-white/10">
