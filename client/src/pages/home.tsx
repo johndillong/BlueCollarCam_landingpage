@@ -4,6 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { 
   Camera, 
   CheckSquare, 
@@ -111,33 +113,30 @@ export default function Home() {
     },
   });
 
+  const createLeadMutation = useMutation({
+    mutationFn: async (values: z.infer<typeof formSchema>) => {
+      const res = await apiRequest("POST", "/api/leads", values);
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "You're on the list!",
+        description: "Thanks for getting early access. We'll be in touch soon.",
+      });
+      form.reset();
+      setIsOtherIndustry(false);
+    },
+    onError: () => {
+      toast({
+        title: "Something went wrong",
+        description: "Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   function onSubmit(values: z.infer<typeof formSchema>) {
-    // Store lead in local storage since we can't use backend
-    const newLead = {
-      id: Date.now().toString() + Math.random().toString(36).substring(2),
-      ...values,
-      timestamp: new Date().toISOString()
-    };
-    
-    let existingLeads = [];
-    try {
-      const stored = localStorage.getItem("leads");
-      if (stored) {
-        existingLeads = JSON.parse(stored);
-        if (!Array.isArray(existingLeads)) existingLeads = [];
-      }
-    } catch (e) {
-      console.error("Failed to parse leads", e);
-      existingLeads = [];
-    }
-
-    localStorage.setItem("leads", JSON.stringify([...existingLeads, newLead]));
-
-    toast({
-      title: "You're on the list!",
-      description: "Thanks for getting early access. We'll be in touch soon.",
-    });
-    form.reset();
+    createLeadMutation.mutate(values);
   }
 
   function onLoginSubmit(values: z.infer<typeof loginSchema>) {

@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { 
   Table, 
   TableBody, 
@@ -10,43 +11,23 @@ import {
 } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Lock } from "lucide-react";
-
-type Lead = {
-  id: string;
-  name: string;
-  email: string;
-  industry: string;
-  timestamp: string;
-};
+import { Lock, Loader2 } from "lucide-react";
+import type { Lead } from "@shared/schema";
 
 export default function GetAccess() {
-  const [leads, setLeads] = useState<Lead[]>([]);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [, setLocation] = useLocation();
+  const isAuthenticated = sessionStorage.getItem("admin_auth") === "true";
 
   useEffect(() => {
-    // Check session storage for auth
-    const auth = sessionStorage.getItem("admin_auth");
-    if (auth === "true") {
-      setIsAuthenticated(true);
-      // Load leads from local storage
-      try {
-        const stored = localStorage.getItem("leads");
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed)) {
-            setLeads(parsed);
-          }
-        }
-      } catch (e) {
-        console.error("Failed to load leads", e);
-      }
-    } else {
-      // If not authenticated, redirect home (or show denied message)
-      setLocation("/"); 
+    if (!isAuthenticated) {
+      setLocation("/");
     }
-  }, [setLocation]);
+  }, [isAuthenticated, setLocation]);
+
+  const { data: leads = [], isLoading } = useQuery<Lead[]>({
+    queryKey: ["/api/leads"],
+    enabled: isAuthenticated,
+  });
 
   if (!isAuthenticated) return null;
 
@@ -54,9 +35,10 @@ export default function GetAccess() {
     <div className="min-h-screen bg-background text-foreground p-8">
       <div className="max-w-6xl mx-auto space-y-8">
         <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold font-display text-white">Early Access Leads</h1>
+          <h1 className="text-3xl font-bold font-display text-white" data-testid="text-admin-title">Early Access Leads</h1>
           <Button 
             variant="outline" 
+            data-testid="button-logout"
             onClick={() => {
               sessionStorage.removeItem("admin_auth");
               setLocation("/");
@@ -70,12 +52,16 @@ export default function GetAccess() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Lock className="w-5 h-5 text-primary" />
-              Collected Information
+              Collected Information ({leads.length} leads)
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {leads.length === 0 ? (
-              <div className="text-center py-12 text-muted-foreground">
+            {isLoading ? (
+              <div className="text-center py-12">
+                <Loader2 className="w-8 h-8 animate-spin mx-auto text-primary" />
+              </div>
+            ) : leads.length === 0 ? (
+              <div className="text-center py-12 text-muted-foreground" data-testid="text-no-leads">
                 No leads collected yet.
               </div>
             ) : (
@@ -90,11 +76,11 @@ export default function GetAccess() {
                 </TableHeader>
                 <TableBody>
                   {leads.map((lead) => (
-                    <TableRow key={lead.id} className="border-white/10 hover:bg-white/5">
+                    <TableRow key={lead.id} className="border-white/10 hover:bg-white/5" data-testid={`row-lead-${lead.id}`}>
                       <TableCell className="font-medium">{lead.name}</TableCell>
                       <TableCell>{lead.email}</TableCell>
-                      <TableCell>{lead.industry}</TableCell>
-                      <TableCell>{new Date(lead.timestamp).toLocaleString()}</TableCell>
+                      <TableCell>{lead.otherIndustry && lead.industry === "Other" ? lead.otherIndustry : lead.industry}</TableCell>
+                      <TableCell>{new Date(lead.createdAt).toLocaleString()}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
