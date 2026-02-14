@@ -114,12 +114,23 @@ export default function Home() {
   function onSubmit(values: z.infer<typeof formSchema>) {
     // Store lead in local storage since we can't use backend
     const newLead = {
-      id: crypto.randomUUID(),
+      id: Date.now().toString() + Math.random().toString(36).substring(2),
       ...values,
       timestamp: new Date().toISOString()
     };
     
-    const existingLeads = JSON.parse(localStorage.getItem("leads") || "[]");
+    let existingLeads = [];
+    try {
+      const stored = localStorage.getItem("leads");
+      if (stored) {
+        existingLeads = JSON.parse(stored);
+        if (!Array.isArray(existingLeads)) existingLeads = [];
+      }
+    } catch (e) {
+      console.error("Failed to parse leads", e);
+      existingLeads = [];
+    }
+
     localStorage.setItem("leads", JSON.stringify([...existingLeads, newLead]));
 
     toast({

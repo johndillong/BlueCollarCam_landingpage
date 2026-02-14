@@ -31,8 +31,17 @@ export default function GetAccess() {
     if (auth === "true") {
       setIsAuthenticated(true);
       // Load leads from local storage
-      const storedLeads = JSON.parse(localStorage.getItem("leads") || "[]");
-      setLeads(storedLeads);
+      try {
+        const stored = localStorage.getItem("leads");
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) {
+            setLeads(parsed);
+          }
+        }
+      } catch (e) {
+        console.error("Failed to load leads", e);
+      }
     } else {
       // If not authenticated, redirect home (or show denied message)
       setLocation("/"); 
