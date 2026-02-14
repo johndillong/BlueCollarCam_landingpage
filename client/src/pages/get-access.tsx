@@ -57,6 +57,16 @@ export default function GetAccess() {
           </Button>
         </div>
 
+        <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4 mb-8">
+          <p className="text-yellow-500 font-medium flex items-center gap-2">
+            <span className="text-xl">⚠️</span>
+            Note: This page only shows leads collected on THIS device (Local Storage).
+          </p>
+          <p className="text-muted-foreground mt-1 ml-9">
+            To view leads from all users/devices, please check your Formspree dashboard or email inbox.
+          </p>
+        </div>
+
         <Card className="bg-card border-white/10">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

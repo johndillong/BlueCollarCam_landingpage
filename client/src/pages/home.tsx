@@ -60,6 +60,12 @@ import screenGallery from "@assets/IMG_8763_1770932544170.png";
 import screenTasks from "@assets/IMG_8761_1770932544171.png";
 import screenChecklist from "@assets/IMG_8762_1770932544170.png";
 
+// --- CONFIGURATION ---
+// 1. Go to https://formspree.io and create a free form.
+// 2. Paste your Form ID below (e.g., "xnayrby")
+const FORMSPREE_ID = ""; 
+// ---------------------
+
 const formSchema = z.object({
   name: z.string().min(2, "Name is required"),
   email: z.string().email("Invalid email address"),
@@ -111,8 +117,8 @@ export default function Home() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // Store lead in local storage since we can't use backend
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    // 1. Store locally for testing/demo purposes
     const newLead = {
       id: crypto.randomUUID(),
       ...values,
@@ -122,11 +128,45 @@ export default function Home() {
     const existingLeads = JSON.parse(localStorage.getItem("leads") || "[]");
     localStorage.setItem("leads", JSON.stringify([...existingLeads, newLead]));
 
-    toast({
-      title: "You're on the list!",
-      description: "Thanks for getting early access. We'll be in touch soon.",
-    });
-    form.reset();
+    // 2. Send to Formspree for real production data (if ID is configured)
+    if (FORMSPREE_ID) {
+      try {
+        const response = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(values)
+        });
+
+        if (response.ok) {
+          toast({
+            title: "Success!",
+            description: "Your info has been sent. Check your email/Formspree dashboard.",
+          });
+          form.reset();
+        } else {
+          toast({
+            title: "Something went wrong",
+            description: "Please try again later.",
+            variant: "destructive"
+          });
+        }
+      } catch (error) {
+        toast({
+          title: "Network Error",
+          description: "Could not connect to the server.",
+          variant: "destructive"
+        });
+      }
+    } else {
+      // If no ID is configured, just show success for the local demo
+      toast({
+        title: "Demo Mode",
+        description: "Lead saved locally. To receive real emails, add your Formspree ID to the code.",
+      });
+      form.reset();
+    }
   }
 
   function onLoginSubmit(values: z.infer<typeof loginSchema>) {
