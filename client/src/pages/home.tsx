@@ -60,11 +60,6 @@ import screenGallery from "@assets/IMG_8763_1770932544170.png";
 import screenTasks from "@assets/IMG_8761_1770932544171.png";
 import screenChecklist from "@assets/IMG_8762_1770932544170.png";
 
-// --- CONFIGURATION ---
-// Local Storage Mode Active
-// Data is saved to the browser's local storage.
-// ---------------------
-
 const formSchema = z.object({
   name: z.string().min(2, "Name is required"),
   email: z.string().email("Invalid email address"),
@@ -116,8 +111,8 @@ export default function Home() {
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    // Store locally
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    // Store lead in local storage since we can't use backend
     const newLead = {
       id: crypto.randomUUID(),
       ...values,
@@ -128,8 +123,8 @@ export default function Home() {
     localStorage.setItem("leads", JSON.stringify([...existingLeads, newLead]));
 
     toast({
-      title: "Success!",
-      description: "Your info has been saved. You can view it in the Access Portal.",
+      title: "You're on the list!",
+      description: "Thanks for getting early access. We'll be in touch soon.",
     });
     form.reset();
   }

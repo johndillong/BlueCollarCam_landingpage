@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Lock, Download } from "lucide-react";
+import { Lock } from "lucide-react";
 
 type Lead = {
   id: string;
@@ -39,30 +39,6 @@ export default function GetAccess() {
     }
   }, [setLocation]);
 
-  const downloadCSV = () => {
-    if (leads.length === 0) return;
-
-    const headers = ["Name", "Email", "Industry", "Date"];
-    const csvContent = [
-      headers.join(","),
-      ...leads.map(lead => [
-        `"${lead.name}"`,
-        `"${lead.email}"`,
-        `"${lead.industry}"`,
-        `"${new Date(lead.timestamp).toLocaleString()}"`
-      ].join(","))
-    ].join("\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `bluecollarcam_leads_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   if (!isAuthenticated) return null;
 
   return (
@@ -70,26 +46,15 @@ export default function GetAccess() {
       <div className="max-w-6xl mx-auto space-y-8">
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-bold font-display text-white">Early Access Leads</h1>
-          <div className="flex gap-4">
-            <Button 
-              variant="default"
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
-              onClick={downloadCSV}
-              disabled={leads.length === 0}
-            >
-              <Download className="w-4 h-4 mr-2" />
-              Download CSV
-            </Button>
-            <Button 
-              variant="outline" 
-              onClick={() => {
-                sessionStorage.removeItem("admin_auth");
-                setLocation("/");
-              }}
-            >
-              Logout
-            </Button>
-          </div>
+          <Button 
+            variant="outline" 
+            onClick={() => {
+              sessionStorage.removeItem("admin_auth");
+              setLocation("/");
+            }}
+          >
+            Logout
+          </Button>
         </div>
 
         <Card className="bg-card border-white/10">
